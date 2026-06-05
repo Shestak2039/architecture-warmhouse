@@ -1,0 +1,42 @@
+@startuml
+title Smart Home Container Diagram
+
+top to bottom direction
+
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Component.puml
+
+Person(user, "User", "Smart home system user")
+System(SmartHomeSystem, "Smart Home System", "Manages smart home devices and telemetry")
+
+Container_Boundary(SmartHomeSystem, "Smart Home System") {
+  Container(web, "Web Application", "React", "Handles user interactions")
+  Container(userIdentity, "Identity Service", "Go", "Users, home and access")
+  Container(deviceRegistry, "Device Registry Service", "Go", "Registers any device type")
+  Container(deviceControl, "Device Control Service", "Go", "Sends commands to devices")
+  Container(telemetry, "Telemetry Service", "Go", "Receives and stores readings from any device")
+  Container(adapter, "Protocol Adapter", "Go", "Translates partner protocols, connects any device")
+  ContainerQueue(mq, "Telemetry Message Broker", "RabbitMQ", "Send telemetry from devices")
+  ContainerDb(db1, "Database", "PostgreSQL", "Stores user, home and device data")
+}
+
+System_Ext(device, "Smart Device", "Any device: sensor, relay, gate, light")
+
+Rel(user, web, "Uses the system")
+
+Rel(web, userIdentity, "Authenticates user")
+Rel(web, deviceRegistry, "Registers devices")
+Rel(web, deviceControl, "Sends device commands")
+Rel(web, telemetry, "Reads telemetry")
+
+Rel(userIdentity, db1, "Reads/Writes user & home data")
+Rel(deviceRegistry, db1, "Reads/Writes device data")
+Rel(deviceControl, deviceRegistry, "Gets device info")
+Rel(telemetry, db1, "Stores readings")
+
+Rel(deviceControl, adapter, "Sends commands")
+Rel(adapter, device, "Sends commands")
+Rel(device, adapter, "Sends telemetry")
+Rel(adapter, mq, "Publishes telemetry")
+Rel(mq, telemetry, "Delivers telemetry")
+
+@enduml

@@ -1,0 +1,343 @@
+openapi: 3.0.3
+
+info:
+  title: Smart Home REST API
+  version: 1.0.0
+  description: >
+    Synchronous REST API for the Smart Home System. Covers device registration, device commands, telemetry reads and authentication.
+
+servers:
+  - url: https://api.smarthome.com/v1
+
+tags:
+  - name: Identity Service
+    description: Authentication and access
+  - name: Device Registry Service
+    description: Registration and lookup of devices
+  - name: Device Control Service
+    description: Sending commands to devices
+  - name: Telemetry Service
+    description: Reading device telemetry
+
+security:
+  - bearerAuth: []
+
+paths:
+  /auth/login:
+    post:
+      tags: [Identity Service]
+      summary: Authenticate a user
+      operationId: login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            examples:
+              default:
+                value:
+                  email: "ulad@example.com"
+                  password: "pass"
+      responses:
+        '200':
+          description: Authentication succeeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+              examples:
+                default:
+                  value:
+                    access_token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                default:
+                  value:
+                    code: "invalid_credentials"
+                    message: "Email or password is incorrect"
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /devices:
+    post:
+      tags: [Device Registry Service]
+      summary: Register a new device
+      operationId: registerDevice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterDeviceRequest'
+            examples:
+              default:
+                value:
+                  house_id: "11111111-1111-1111-1111-111111111111"
+                  type_id: "22222222-2222-2222-2222-222222222222"
+                  protocol_id: "33333333-3333-3333-3333-333333333333"
+                  serial_number: "SN-000123"
+      responses:
+        '201':
+          description: Device registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+              examples:
+                default:
+                  value:
+                    id: "000000-0000-0000-0000-000000000000"
+                    house_id: "11111111-1111-1111-1111-111111111111"
+                    type_id: "22222222-2222-2222-2222-222222222222"
+                    protocol_id: "33333333-3333-3333-3333-333333333333"
+                    serial_number: "000123"
+                    status: "OFF"
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          description: Referenced house, type or protocol not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /devices/{id}:
+    get:
+      tags: [Device Registry Service]
+      summary: Get device info
+      operationId: getDevice
+      parameters:
+        - $ref: '#/components/parameters/DeviceId'
+      responses:
+        '200':
+          description: Device found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+              examples:
+                default:
+                  value:
+                    id: "000000-0000-0000-0000-000000000000"
+                    house_id: "11111111-1111-1111-1111-111111111111"
+                    type_id: "22222222-2222-2222-2222-222222222222"
+                    protocol_id: "33333333-3333-3333-3333-333333333333"
+                    serial_number: "000123"
+                    status: "ON"
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /devices/{id}/commands:
+    post:
+      tags: [Device Control Service]
+      summary: Send a command to a device
+      operationId: sendCommand
+      parameters:
+        - $ref: '#/components/parameters/DeviceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommandRequest'
+            examples:
+              turnOn:
+                summary: Turn a relay on
+                value:
+                  action: "on"
+                  params: {}
+      responses:
+        '200':
+          description: Command accepted and forwarded to the device
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandAccepted'
+              examples:
+                default:
+                  value:
+                    command_id: "4444444-4444-4444-4444-444444444444"
+                    device_id: "5555555-5555-5555-5555-555555555555"
+                    status: "accepted"
+        '400':
+          description: Command not supported by the device type
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                default:
+                  value:
+                    code: "unsupported_command"
+                    message: "Command 'open' is not supported by this device type"
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /devices/{id}/telemetry:
+    get:
+      tags: [Telemetry Service]
+      summary: Read telemetry of a device
+      operationId: getDeviceTelemetry
+      parameters:
+        - $ref: '#/components/parameters/DeviceId'
+      responses:
+        '200':
+          description: Telemetry readings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Telemetry'
+              examples:
+                default:
+                  value:
+                    - id: "0000000-0000-0000-0000-000000000000"
+                      device_id: "5555555-5555-5555-5555-555555555555"
+                      type: "temperature"
+                      value: "21.5 C"
+                      timestamp: "2026-06-05T14:03:00Z"
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+components:
+  parameters:
+    DeviceId:
+      name: id
+      in: path
+      required: true
+      description: Device identifier
+      schema:
+        type: string
+        format: uuid
+
+  responses:
+    BadRequest:
+      description: Invalid request payload
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            default:
+              value:
+                code: "bad_request"
+                message: "Request body is invalid"
+    NotFound:
+      description: Device not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            default:
+              value:
+                code: "device_not_found"
+                message: "Device with the given id does not exist"
+    ServerError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            default:
+              value:
+                code: "internal_error"
+                message: "Unexpected server error"
+
+  schemas:
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, format: password }
+
+    LoginResponse:
+      type: object
+      properties:
+        access_token: { type: string }
+
+    DeviceStatus:
+      type: string
+      enum: [ON, OFF]
+
+    Device:
+      type: object
+      required: [id, house_id, type_id, protocol_id]
+      properties:
+        id: { type: string, format: uuid }
+        house_id: { type: string, format: uuid }
+        type_id: { type: string, format: uuid }
+        protocol_id: { type: string, format: uuid }
+        serial_number: { type: string }
+        status: { $ref: '#/components/schemas/DeviceStatus' }
+
+    RegisterDeviceRequest:
+      type: object
+      required: [house_id, type_id, protocol_id]
+      properties:
+        house_id: { type: string, format: uuid }
+        type_id: { type: string, format: uuid }
+        protocol_id: { type: string, format: uuid }
+        serial_number: { type: string }
+
+    CommandRequest:
+      type: object
+      required: [action]
+      properties:
+        action:
+          type: string
+          description: One of the device type's supported_commands
+          example: "on"
+        params:
+          type: object
+          additionalProperties: true
+          description: Optional command parameters
+
+    CommandAccepted:
+      type: object
+      properties:
+        command_id: { type: string, format: uuid }
+        device_id: { type: string, format: uuid }
+        status: { type: string, example: "accepted" }
+
+    Telemetry:
+      type: object
+      required: [id, device_id, type, value, timestamp]
+      properties:
+        id: { type: string, format: uuid }
+        device_id: { type: string, format: uuid }
+        type: { type: string, example: "temperature" }
+        value: { type: string, example: "21.5" }
+        timestamp: { type: string, format: date-time }
+
+    Error:
+      type: object
+      properties:
+        code: { type: string }
+        message: { type: string }
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

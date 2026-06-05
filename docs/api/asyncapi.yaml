@@ -1,0 +1,69 @@
+asyncapi: 3.0.0
+info:
+  title: Smart Home Telemetry API
+  version: 1.0.0
+  description: >
+    Asynchronous, event-driven API for device telemetry. Smart Devices publish
+    to the RabbitMQ, and the Telemetry Service consumes them.
+servers:
+  production:
+    host: 'rabbitmq:5672'
+    protocol: amqp
+    description: RabbitMQ MessageBroker that buffers telemetry from devices
+channels:
+  deviceTelemetry:
+    address: device/telemetry
+    description: >-
+      Channel where the Protocol Adapter publishes telemetry readings from
+      devices.
+    messages:
+      telemetryReading:
+        $ref: '#/components/messages/TelemetryReading'
+operations:
+  receiveTelemetry:
+    action: receive
+    channel:
+      $ref: '#/channels/deviceTelemetry'
+    summary: Telemetry Service consumes a new reading from a device.
+    messages:
+      - $ref: '#/channels/deviceTelemetry/messages/telemetryReading'
+components:
+  messages:
+    TelemetryReading:
+      name: TelemetryReading
+      title: Telemetry Reading
+      summary: A single normalized reading reported by a device.
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/TelemetryReadingPayload'
+      examples:
+        - name: temperatureReading
+          summary: Temperature sensor reading
+          payload:
+            deviceId: a1b2c3d4-0000-0000-0000-000000000001
+            type: temperature
+            value: '21.5 C'
+            timestamp: '2026-06-05T14:03:00Z'
+  schemas:
+    TelemetryReadingPayload:
+      type: object
+      required:
+        - deviceId
+        - type
+        - value
+        - timestamp
+      properties:
+        deviceId:
+          type: string
+          format: uuid
+          description: ID of the device
+        type:
+          type: string
+          description: Kind of reading
+        value:
+          type: string
+          description: Reading value from a device
+        timestamp:
+          type: string
+          format: date-time
+          description: When the reading was taken

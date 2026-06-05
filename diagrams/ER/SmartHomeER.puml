@@ -1,0 +1,63 @@
+@startuml
+title Smart Home ER Diagram
+
+entity User {
+  * id : UUID <<PK>>
+  --
+  * email : String
+  * password_hash: String
+  name : String
+}
+
+entity House {
+  * id : UUID <<PK>>
+  --
+  * user_id : UUID <<FK>>
+  address : String
+}
+
+entity DeviceType {
+  * id : UUID <<PK>>
+  --
+  * name: String
+  * supported_commands: Array<String>
+  * telemetry_kind: Array<String>
+}
+
+entity Device {
+  * id : UUID <<PK>>
+  --
+  * house_id : UUID <<FK>>
+  * type_id : UUID <<FK>>
+  * protocol_id: UUID <<FK>>
+  serial_number : String
+  status : DeviceStatus
+}
+
+enum DeviceStatus {
+  ON
+  OFF
+}
+
+entity DeviceProtocol {
+  * id: UUID <<PK>>
+  --
+  name: String
+}
+
+entity Telemetry {
+  * id: UUID <<PK>>
+  --
+  * device_id: UUID <<FK>>
+  * type: String
+  * value: String
+  * timestamp: DateTime
+}
+
+User ||--o{ House
+House ||--o{ Device
+DeviceType ||--o{ Device
+DeviceProtocol ||--o{ Device
+Device ||--o{ Telemetry
+
+@enduml

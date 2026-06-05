@@ -43,6 +43,8 @@
   - Управляет отоплением, изменяет его состояние.
 - Домен: мониторинг температуры
   - Получает текущее значение температуры, опрашивает датчики.
+- Домен: управление домами/доступами
+  - Управление учетными записями, привязка дом <-> юзер, регистрация устройств.
 
 Граница контекста для управления отоплением:
 - устройство - это реле.
@@ -52,6 +54,11 @@
 - устройство - это датчик.
 - дом - это объект для измерения.
 - температура - это показание
+
+Граница контекста для управления домами и доступами:
+- дом - это объект, которым владеет юзер.
+- пользователь - это владелец дома.
+- специалист - это человек, который регистрирует устройства.
 
 ### **4. Проблемы монолитного решения**
 
@@ -63,7 +70,7 @@
 
 ### 5. Визуализация контекста системы — диаграмма С4
 
-[Диаграмма](diagrams/as-is-context/SmartHomeContext__Context_Diagram.png)
+[Диаграмма](diagrams/context/SmartHomeContext__Context_Diagram.png)
 
 # Задание 2. Проектирование микросервисной архитектуры
 
@@ -72,18 +79,26 @@
 **Диаграмма контейнеров (Containers)**
 
 Добавьте диаграмму.
+[Диаграмма](diagrams/container/SmartHomeContainer-Smart_Home__Container_Diagram.png)
 
 **Диаграмма компонентов (Components)**
 
 Добавьте диаграмму для каждого из выделенных микросервисов.
+[DeviceControl](diagrams/component/SmartHomeComponentDeviceControl-Smart_Home_Component_Diagram__Device_Control_Service.png)
+[DeviceRegistry](diagrams/component/SmartHomeComponentDeviceRegistryService-Smart_Home_Component_Diagram__Device_Registry_Service.png)
+[Identity](diagrams/component/SmartHomeComponentIdentityService-Smart_Home_Component_Diagram__Identity_Service.png)
+[ProtocolAdapter](diagrams/component/SmartHomeComponentProtocolAdapter-Smart_Home_Component_Diagram__Protocol_Adapter.png)
+[Telemetry](diagrams/component/SmartHomeComponentTelemetryService-Smart_Home_Component_Diagram__Telemetry_Service.png)
 
 **Диаграмма кода (Code)**
 
 Добавьте одну диаграмму или несколько.
+[Диаграмма](diagrams/code/SmartHomeCode-Smart_Home_Code_Diagram__Protocol_Translator.png)
 
 # Задание 3. Разработка ER-диаграммы
 
 Добавьте сюда ER-диаграмму. Она должна отражать ключевые сущности системы, их атрибуты и тип связей между ними.
+[ER-Диаграмма](diagrams/ER/SmartHomeER-Smart_Home_ER_Diagram.png)
 
 # Задание 4. Создание и документирование API
 
@@ -91,9 +106,16 @@
 
 Укажите, какой тип API вы будете использовать для взаимодействия микросервисов. Объясните своё решение.
 
+Используется и REST API и AsyncAPI.
+  - REST - Нужен для синхронного взаимодействия, там где пользователю нужен немедленный ответ, например при регистрации устройства, отправке команд или авторизации.
+  - AsyncAPI - нужен для асинхронного взаиомдействия, потому что большой объем данных может быть и высокая частота. Например, запросы от устройств с телеметрией.
+
 ### 2. Документация API
 
 Здесь приложите ссылки на документацию API для микросервисов, которые вы спроектировали в первой части проектной работы. Для документирования используйте Swagger/OpenAPI или AsyncAPI.
+
+[AsyncAPI](docs/api/asyncapi.yaml)
+[REST API](docs/api/openapi.yaml)
 
 # Задание 5. Работа с docker и docker-compose
 

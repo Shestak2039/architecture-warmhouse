@@ -1,0 +1,33 @@
+@startuml
+title Smart Home Component Diagram: Protocol Adapter
+
+top to bottom direction
+
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Component.puml
+
+Container_Boundary(SmartHomeSystem, "SmartHome System") {
+  Container(adapter, "Protocol Adapter", "Go", "Translates partner protocols, connects any device")
+  Container(deviceControl, "Device Control Service", "Go", "Sends commands to devices")
+  ContainerQueue(mq, "MessageBroker", "RabbitMQ", "Send telemetry from devices")
+}
+
+System_Ext(device, "Device", "Any device: sensor, relay, gate, light")
+
+Container(adapter, "Protocol Adapter", "Go") {
+  Component(dispatcher, "Command Dispatcher", "Go", "Receives commands, selects protocol handler")
+  Component(translator, "Protocol Translator", "Go", "Converts between internal format and device protocols")
+  Component(connector, "Device Connector", "Go", "Sends and receives data over the device protocol")
+  Component(publisher, "Telemetry Publisher", "Go", "Normalizes readings and publishes to the broker")
+}
+
+Rel(deviceControl, dispatcher, "Sends command")
+Rel(dispatcher, translator, "Passes command")
+Rel(translator, connector, "Device-specific command")
+Rel(connector, device, "Sends command")
+
+Rel(device, connector, "Sends telemetry")
+Rel(connector, translator, "Raw telemetry")
+Rel(translator, publisher, "Normalized reading")
+Rel(publisher, mq, "Publishes telemetry")
+
+@enduml

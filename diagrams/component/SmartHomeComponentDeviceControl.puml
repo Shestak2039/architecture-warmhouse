@@ -1,0 +1,29 @@
+@startuml
+title Smart Home Component Diagram: Device Control Service
+
+top to bottom direction
+
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Component.puml
+
+Container_Boundary(SmartHomeSystem, "SmartHome System") {
+  Container(deviceControl, "Device Control Service", "Go", "Sends commands to devices")
+  Container(web, "Web Application", "React", "Handles user interactions")
+  Container(deviceRegistry, "Device Registry Service", "Go", "Registers any device type")
+  Container(adapter, "Protocol Adapter", "Go", "Translates partner protocols, connects any device")
+}
+
+Container(deviceControl, "Device Control Service", "Go") {
+  Component(apiHandler, "API Handler", "Go", "Handles device command requests")
+  Component(commandHandler, "Command Handler", "Go", "Validates and builds device commands")
+  Component(registryClient, "Registry Client", "Go", "Gets device info from the registry")
+  Component(adapterClient, "Adapter Client", "Go", "Sends commands to the protocol adapter")
+}
+
+Rel(web, apiHandler, "Sends device commands")
+Rel(apiHandler, commandHandler, "Passes command")
+Rel(commandHandler, registryClient, "Requests device info")
+Rel(registryClient, deviceRegistry, "Gets device info")
+Rel(commandHandler, adapterClient, "Forwards command")
+Rel(adapterClient, adapter, "Sends command")
+
+@enduml
