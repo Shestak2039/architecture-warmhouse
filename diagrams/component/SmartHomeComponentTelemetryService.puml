@@ -1,0 +1,29 @@
+@startuml
+title Smart Home Component Diagram: Telemetry Service
+
+top to bottom direction
+
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Component.puml
+
+Container_Boundary(SmartHomeSystem, "SmartHome System") {
+  Container(telemetry, "Telemetry Service", "Go", "Receives and stores readings from any device")
+  Container(web, "Web Application", "React", "Handles user interactions")
+  ContainerQueue(mq, "MessageBroker", "RabbitMQ", "Send telemetry from devices")
+  ContainerDb(db, "Database", "PostgreSQL", "Stores user, home and device data")
+}
+
+Container(telemetry, "Telemetry Service", "Go") {
+  Component(apiHandler, "API Handler", "Go", "Handles telemetry read requests")
+  Component(telemetryConsumer, "Telemetry Consumer", "Go", "Consumes readings from the broker")
+  Component(telemetryManager, "Telemetry Manager", "Go", "Processes and serves telemetry")
+  Component(repository, "Repository", "Go", "Reads and writes telemetry data")
+}
+
+Rel(web, apiHandler, "Reads telemetry")
+Rel(mq, telemetryConsumer, "Delivers telemetry")
+Rel(apiHandler, telemetryManager, "Requests readings")
+Rel(telemetryConsumer, telemetryManager, "Passes reading")
+Rel(telemetryManager, repository, "Reads/Writes readings")
+Rel(repository, db, "Reads/Writes telemetry data")
+
+@enduml

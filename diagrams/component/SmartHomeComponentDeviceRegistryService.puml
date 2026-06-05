@@ -1,0 +1,27 @@
+@startuml
+title Smart Home Component Diagram: Device Registry Service
+
+top to bottom direction
+
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Component.puml
+
+Container_Boundary(SmartHomeSystem, "SmartHome System") {
+  Container(deviceRegistry, "Device Registry Service", "Go", "Registers any device type")
+  Container(web, "Web Application", "React", "Handles user interactions")
+  Container(deviceControl, "Device Control Service", "Go", "Sends commands to devices")
+  ContainerDb(db1, "Database", "PostgreSQL", "Stores user, home and device data")
+}
+
+Container(deviceRegistry, "Device Registry Service", "Go") {
+  Component(apiHandler, "API Handler", "Go", "Handles device registration requests")
+  Component(deviceManager, "Device Manager", "Go", "Registers and looks up devices")
+  Component(repository, "Repository", "Go", "Reads and writes device data")
+}
+
+Rel(web, apiHandler, "Registers devices")
+Rel(deviceControl, apiHandler, "Gets device info")
+Rel(apiHandler, deviceManager, "Registers / looks up device")
+Rel(deviceManager, repository, "Reads/Writes device data")
+Rel(repository, db1, "Reads/Writes device data")
+
+@enduml

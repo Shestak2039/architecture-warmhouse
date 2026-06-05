@@ -1,0 +1,28 @@
+@startuml
+title Smart Home Component Diagram: Identity Service
+
+top to bottom direction
+
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Component.puml
+
+Container_Boundary(SmartHomeSystem, "SmartHome System") {
+  Container(userIdentity, "Identity Service", "Go", "Users, home and access")
+  Container(web, "Web Application", "React", "Handles user interactions")
+  ContainerDb(db1, "Database", "PostgreSQL", "Stores user, home and device data")
+}
+
+Container(userIdentity, "Identity Service", "Go") {
+  Component(apiHandler, "API Handler", "Go", "Handles authentication and user requests")
+  Component(authManager, "Auth Manager", "Go", "Authenticates users and issues tokens")
+  Component(userManager, "User & House Manager", "Go", "Manages users, houses and access")
+  Component(repository, "Repository", "Go", "Reads and writes user and house data")
+}
+
+Rel(web, apiHandler, "Authenticates user")
+Rel(apiHandler, authManager, "Validates credentials")
+Rel(apiHandler, userManager, "Manages users and houses")
+Rel(authManager, repository, "Reads user data")
+Rel(userManager, repository, "Reads/Writes user & home data")
+Rel(repository, db1, "Reads/Writes user & home data")
+
+@enduml

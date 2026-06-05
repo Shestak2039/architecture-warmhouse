@@ -1,0 +1,38 @@
+@startuml
+title Smart Home Code Diagram: Protocol Translator
+
+class Command {
+  + deviceId: UUID
+  + action: String
+}
+
+class Telemetry {
+  + deviceId: UUID
+  + value: String
+  + timestamp: DateTime
+}
+
+interface IDeviceProtocol {
+  sendCommand(command: Command): void;
+  readTelemetry(): Telemetry;
+}
+
+class Partner1DeviceAdapter {
+  sendCommand(command: Command): void;
+  readTelemetry(): Telemetry;
+}
+
+class Partner2DeviceAdapter {
+  sendCommand(command: Command): void;
+  readTelemetry(): Telemetry;
+}
+
+IDeviceProtocol <|.. Partner1DeviceAdapter
+IDeviceProtocol <|.. Partner2DeviceAdapter
+
+Partner1DeviceAdapter ..> Command
+Partner1DeviceAdapter ..> Telemetry
+Partner2DeviceAdapter ..> Command
+Partner2DeviceAdapter ..> Telemetry
+
+@enduml

@@ -1,0 +1,20 @@
+@startuml
+title Smart Home Context Diagram
+
+top to bottom direction
+
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Context.puml
+
+Person(user, "User", "Smart home system user")
+Person(specialist, "Specialist", "Installs and registers devices in the system")
+System(SmartHomeSystem, "Smart Home System", "Heating control and temperature monitoring system")
+
+System_Ext(sensor, "Sensor", "Device for temperature monitoring")
+System_Ext(relay, "Relay", "Device for heating control")
+
+Rel(user, SmartHomeSystem, "Uses the system")
+Rel(specialist, SmartHomeSystem, "Registers new devices")
+Rel(SmartHomeSystem, sensor, "Requests temperature")
+Rel(SmartHomeSystem, relay, "Controls heating")
+
+@enduml
